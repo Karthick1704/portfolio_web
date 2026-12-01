@@ -5,6 +5,7 @@ import { Testimonials } from "@/components/testimonials/Testimonials";
 import { ShaderBackdrop } from "@/components/art/ShaderBackdrop";
 import { EngineReadout, ExperienceTimeline, PointerFx, ScrollProgress } from "@/components/art/fx";
 import { OnCallPager3D } from "@/components/OnCallPager/OnCallPager3D";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SectionHeading } from "@/components/section-heading";
 import { TickerBoard } from "@/components/ticker-board";
 import { PortfolioGate } from "@/components/PortfolioLock";
@@ -40,5 +41,5 @@ export default function Home() {
     <Testimonials />
     <section id="engine" className="section alt"><SectionHeading eyebrow="06 / ENGINE" title="Under the hood" /><div className="engine"><Reveal><p className="engine-lede">Nothing here is a template or a video loop. The backdrop behind this page is generative art, computed per pixel, every frame, on your graphics card.</p><EngineReadout /></Reveal><Reveal><ul className="engine-stack">{stack.map(item => <li key={item.name}><b>{item.name}</b><span>{item.role}</span></li>)}</ul></Reveal></div></section>
     <section id="contact" className="section contact"><SectionHeading eyebrow="07 / CONTACT" title="Let’s build something reliable." /><div className="contact-panel"><p>If you need someone who keeps production dependable, from alarms and on-call to root cause and automation, I’d be glad to connect.</p><div className="contact-actions"><a className="button primary" href={`mailto:${profile.email}`}><Mail /> Email Karthick</a><a className="button" href={profile.linkedin} target="_blank" rel="noreferrer"><ExternalLink /> LinkedIn</a><a className="button" href={profile.github} target="_blank" rel="noreferrer"><Code2 /> GitHub</a><a className="button" href={withBasePath("/documents/Karthick_Resume.pdf")} download><Download /> Résumé</a></div><small>{profile.email}</small></div></section>
-  </main><footer><div className="footer-block" aria-hidden="true" /><p>© {new Date().getFullYear()} Karthick S · Designed and engineered with WebGL, Three.js and Next.js</p><a href="#top">Back to top <ArrowDown className="up" /></a></footer></PortfolioGate>;
+  </main><SiteFooter home /></PortfolioGate>;
 }
