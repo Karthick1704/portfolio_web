@@ -12,7 +12,7 @@ import { PortfolioGate } from "@/components/PortfolioLock";
 import { credentials, profile, projects } from "@/data/portfolio";
 import { withBasePath } from "@/lib/deployment";
 
-const nav = [{ href: "#about", label: "About" }, { href: "#experience", label: "Experience" }, { href: "#projects", label: "Projects" }, { href: "#skills", label: "Skills" }, { href: "#credentials", label: "Credentials" }, { href: "#engine", label: "Engine" }, { href: "#contact", label: "Contact" }] as const;
+const nav = [{ href: "#about", label: "About" }, { href: "#experience", label: "Experience" }, { href: "#projects", label: "Projects" }, { href: "#skills", label: "Skills" }, { href: "#credentials", label: "Credentials" }, { href: "#engine", label: "Engine" }, { href: "#contact", label: "Contact" }, { href: "/play/", label: "Play" }] as const;
 
 const stack = [
   { name: "WebGL2 + GLSL", role: "Hand-written fragment shader: domain-warped fractal noise drawn as contour lines that bend around your cursor and drift as you scroll." },
@@ -24,7 +24,7 @@ const stack = [
   { name: "GitHub Actions", role: "Every push to main builds and deploys the site to GitHub Pages." },
 ] as const;
 
-function Header() { return <header className="site-header"><a className="brand" href="#top" aria-label="Karthick S, home"><b>KS</b><span>PORTFOLIO</span></a><nav className="desktop-nav" aria-label="Primary navigation">{nav.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}</nav><MobileNav items={nav} /></header>; }
+function Header() { return <header className="site-header"><a className="brand" href="#top" aria-label="Karthick S, home"><b>KS</b><span>PORTFOLIO</span></a><nav className="desktop-nav" aria-label="Primary navigation">{nav.map(item => <a key={item.href} href={item.href.startsWith("/") ? withBasePath(item.href) : item.href}>{item.label}</a>)}</nav><MobileNav items={nav} /></header>; }
 
 export default function Home() {
   return <PortfolioGate><ShaderBackdrop /><ScrollProgress /><PointerFx /><a className="skip-link" href="#main">Skip to content</a><Header /><main id="main">

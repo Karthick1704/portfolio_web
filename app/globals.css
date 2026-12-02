@@ -248,7 +248,7 @@ body{background:transparent}
 .ng-legend{display:inline-flex;align-items:center;gap:4px;font-size:10px}.ng-legend i{width:11px}
 @media(max-width:620px){.ng-days{display:none}.ng-grid{gap:1px}.ng-body{padding:18px 10px 12px}.ng-bar button{padding:8px 10px}.name-graph{margin-bottom:44px}}
 .hero-name{margin-bottom:12px;line-height:1.5}
-html.unlocked .portfolio-lock{display:none}
+html.unlocked .cinematic-intro-root{display:none}
 
 /* ───────────── Testimonials: hanging studio badges ───────────── */
 .tm-section{--card-w:clamp(196px,15vw,228px);--k:1;overflow:hidden}
@@ -470,3 +470,12 @@ html.unlocked .portfolio-lock{display:none}
   .sf-base p{min-width:0}
 }
 @media(prefers-reduced-motion:reduce){.sf-mist{animation:none}}
+
+/* Optional puzzle game at /play, plus its nav tab */
+.play-page{min-height:100svh}
+.play-back{position:fixed;z-index:110;top:18px;left:18px;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,15,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--text);font:600 10.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:border-color .2s,color .2s}
+.play-back:hover{border-color:var(--cyan);color:var(--cyan)}
+.play-back svg{width:14px;height:14px}
+.desktop-nav a[href$="/play/"]{color:var(--cyan);border:1px solid rgba(0,217,255,.35)}
+.desktop-nav a[href$="/play/"]:before{content:"▶ ";font-size:.8em}
+.mobile-nav a[href$="/play/"]{color:var(--cyan)}

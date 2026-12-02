@@ -28,6 +28,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
       { label: "Full bio", href: "/about/" },
       { label: "Testimonials", href: at("#testimonials") },
       { label: "Under the hood", href: at("#engine") },
+      { label: "Play the puzzle", href: "/play/" },
     ] },
     { title: "Connect", items: [
       { label: "Email", href: `mailto:${profile.email}`, external: true },
