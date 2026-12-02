@@ -20,7 +20,7 @@ export function MobileNav({ items }: { items: readonly { href: string; label: st
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
-  return <><button ref={button} className="menu-button" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button><AnimatePresence>{open && <motion.nav id="mobile-nav" className="mobile-nav" aria-label="Mobile navigation" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>{items.map(item => <a key={item.href} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}</motion.nav>}</AnimatePresence></>;
+  return <><button ref={button} className="menu-button" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button><AnimatePresence>{open && <motion.nav id="mobile-nav" className="mobile-nav" aria-label="Mobile navigation" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>{items.map(item => <a key={item.href} href={item.href.startsWith("/") ? withBasePath(item.href) : item.href} onClick={() => setOpen(false)}>{item.label}</a>)}</motion.nav>}</AnimatePresence></>;
 }
 
 export function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
