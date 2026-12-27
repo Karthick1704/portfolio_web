@@ -73,7 +73,7 @@ export function BeyondTerminal() {
           return (
             <motion.article
               key={h.key}
-              className={`bt-card bt-${h.key}${active === i ? " is-active" : ""}`}
+              className={`bt-card bt-${h.key}${h.cutout ? " has-cutout" : ""}${active === i ? " is-active" : ""}`}
               tabIndex={0}
               aria-labelledby={`bt-t-${h.key}`}
               aria-describedby={`bt-d-${h.key}`}
@@ -87,14 +87,23 @@ export function BeyondTerminal() {
               onFocus={() => setActive(i)}
               onBlur={() => setActive(null)}
             >
-              <div className="bt-media">
-                {h.photo
-                  // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={/^https?:/.test(h.photo) ? h.photo : withBasePath(h.photo)} alt={h.photoAlt ?? `${h.title}: ${h.category}`} loading="lazy" decoding="async" />
-                  : <Scene />}
-              </div>
-              <div className="bt-shade" aria-hidden="true" />
-              <Decoration kind={h.key} />
+              {h.cutout ? (
+                <div className="bt-stage">
+                  <span className="bt-aura" aria-hidden="true" />
+                  {h.key === "gamer" && <span className="bt-ring" aria-hidden="true" />}
+                  <picture className="bt-figure">
+                    <source type="image/webp" srcSet={withBasePath(h.cutout.webp)} />
+                    <img src={withBasePath(h.cutout.png)} width={h.cutout.width} height={h.cutout.height} alt={h.cutout.alt} loading="lazy" decoding="async" />
+                  </picture>
+                  <Decoration kind={h.key} />
+                </div>
+              ) : (
+                <>
+                  <div className="bt-media"><Scene /></div>
+                  <div className="bt-shade" aria-hidden="true" />
+                  <Decoration kind={h.key} />
+                </>
+              )}
               <div className="bt-body">
                 <span className="bt-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 <p className="bt-cat">{h.category}</p>
