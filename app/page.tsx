@@ -4,8 +4,9 @@ import { AboutStory, BlockBannerBuild, Counter, MobileNav, ProfilePhoto, Reveal,
 import { BeyondTerminal } from "@/components/beyond/BeyondTerminal";
 import { Testimonials } from "@/components/testimonials/Testimonials";
 import { ShaderBackdrop } from "@/components/art/ShaderBackdrop";
-import { EngineReadout, ExperienceTimeline, PointerFx, ScrollProgress } from "@/components/art/fx";
+import { ExperienceTimeline, PointerFx, ScrollProgress } from "@/components/art/fx";
 import { OnCallPager3D } from "@/components/OnCallPager/OnCallPager3D";
+import { EngineDrawer } from "@/components/art/EngineDrawer";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SectionHeading } from "@/components/section-heading";
 import { TickerBoard } from "@/components/ticker-board";
@@ -13,17 +14,7 @@ import { PortfolioGate } from "@/components/PortfolioLock";
 import { credentials, profile, projects } from "@/data/portfolio";
 import { withBasePath } from "@/lib/deployment";
 
-const nav = [{ href: "#about", label: "About" }, { href: "#experience", label: "Experience" }, { href: "#projects", label: "Projects" }, { href: "#skills", label: "Skills" }, { href: "#credentials", label: "Credentials" }, { href: "#engine", label: "Engine" }, { href: "#contact", label: "Contact" }, { href: "/play/", label: "Play" }] as const;
-
-const stack = [
-  { name: "WebGL2 + GLSL", role: "Hand-written fragment shader: domain-warped fractal noise drawn as contour lines that bend around your cursor and drift as you scroll." },
-  { name: "Three.js", role: "The hero pager is a real-time 3D model built in code: beveled chassis, a canvas-driven LCD that lights the bezel, raycast buttons, and a simulated 2 AM page." },
-  { name: "Web Audio API", role: "Pager beeps and the soft \"piyo-piyo\" all-clear chirp are synthesized live; no audio files." },
-  { name: "Motion", role: "Spring physics and scroll-linked animation: the timeline spine, reveals and progress bar." },
-  { name: "Next.js 16 + React 19", role: "App Router with a fully static export, so every page ships pre-rendered." },
-  { name: "TypeScript + Tailwind CSS", role: "Typed end to end, with CSS scroll-driven animations where the browser supports them." },
-  { name: "GitHub Actions", role: "Every push to main builds and deploys the site to GitHub Pages." },
-] as const;
+const nav = [{ href: "#about", label: "About" }, { href: "#experience", label: "Experience" }, { href: "#projects", label: "Projects" }, { href: "#skills", label: "Skills" }, { href: "#credentials", label: "Credentials" }, { href: "#contact", label: "Contact" }, { href: "/play/", label: "Play" }] as const;
 
 function Header() { return <header className="site-header"><a className="brand" href="#top" aria-label="Karthick S, home"><b>KS</b><span>PORTFOLIO</span></a><nav className="desktop-nav" aria-label="Primary navigation">{nav.map(item => <a key={item.href} href={item.href.startsWith("/") ? withBasePath(item.href) : item.href}>{item.label}</a>)}</nav><MobileNav items={nav} /></header>; }
 
@@ -41,7 +32,6 @@ export default function Home() {
     <section id="credentials" className="section"><SectionHeading eyebrow="05 / VALIDATION" title="Credentials" /><div className="credential-groups">{["Certification", "Education"].map(group => <div key={group}><h3>{group === "Certification" ? "Certifications" : "Education"}</h3><div className="credential-grid">{credentials.filter(c => c.type === group).map(c => <Reveal key={c.name}><article className="credential-card">{group === "Certification" ? <Wrench aria-hidden /> : <GraduationCap aria-hidden />}<span>{c.date}</span><h4>{c.name}</h4><p>{c.issuer}</p>{(c.credentialId || c.url) && <div className="credential-meta">{c.credentialId && <small>Credential ID <b>{c.credentialId}</b></small>}{c.url && <a href={c.url} target="_blank" rel="noopener noreferrer">View credential <ArrowUpRight aria-hidden /><span className="sr-only"> for {c.name} (opens in a new tab)</span></a>}</div>}</article></Reveal>)}</div></div>)}</div></section>
     <Testimonials />
     <BeyondTerminal />
-    <section id="engine" className="section alt"><SectionHeading eyebrow="07 / ENGINE" title="Under the hood" /><div className="engine"><Reveal><p className="engine-lede">Nothing here is a template or a video loop. The backdrop behind this page is generative art, computed per pixel, every frame, on your graphics card.</p><EngineReadout /></Reveal><Reveal><ul className="engine-stack">{stack.map(item => <li key={item.name}><b>{item.name}</b><span>{item.role}</span></li>)}</ul></Reveal></div></section>
-    <section id="contact" className="section contact"><SectionHeading eyebrow="08 / CONTACT" title="Let’s build something reliable." /><div className="contact-panel"><p>If you need someone who keeps production dependable, from alarms and on-call to root cause and automation, I’d be glad to connect.</p><div className="contact-actions"><a className="button primary" href={`mailto:${profile.email}`}><Mail /> Email Karthick</a><a className="button" href={profile.linkedin} target="_blank" rel="noreferrer"><ExternalLink /> LinkedIn</a><a className="button" href={profile.github} target="_blank" rel="noreferrer"><Code2 /> GitHub</a><a className="button" href={withBasePath("/documents/Karthick_Resume.pdf")} download><Download /> Résumé</a></div><small>{profile.email}</small></div></section>
-  </main><SiteFooter home /></PortfolioGate>;
+    <section id="contact" className="section contact"><SectionHeading eyebrow="07 / CONTACT" title="Let’s build something reliable." /><div className="contact-panel"><p>If you need someone who keeps production dependable, from alarms and on-call to root cause and automation, I’d be glad to connect.</p><div className="contact-actions"><a className="button primary" href={`mailto:${profile.email}`}><Mail /> Email Karthick</a><a className="button" href={profile.linkedin} target="_blank" rel="noreferrer"><ExternalLink /> LinkedIn</a><a className="button" href={profile.github} target="_blank" rel="noreferrer"><Code2 /> GitHub</a><a className="button" href={withBasePath("/documents/Karthick_Resume.pdf")} download><Download /> Résumé</a></div><small>{profile.email}</small></div></section>
+  </main><SiteFooter home /><EngineDrawer /></PortfolioGate>;
 }
