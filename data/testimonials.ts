@@ -1,18 +1,9 @@
-/**
- * Testimonials shown as hanging badges.
- *
- * Every entry below is a PLACEHOLDER. Replace name, designation, company and
- * testimonial with real details (with the person's permission) before relying
- * on this section. Leave `photo` as null to show the illustrated avatar, or
- * set it to an image path under /public (e.g. "/people/jane.jpg") or a URL.
- */
 export type Testimonial = {
   id: string;
   name: string;
   designation: string;
   company?: string;
   photo: string | null;
-  avatarGender: "male" | "female";
   /** Soft pastel shown behind the portrait. */
   accentColor: string;
   testimonial: string;
@@ -23,57 +14,38 @@ export type Testimonial = {
 export const testimonials: Testimonial[] = [
   {
     id: "01",
-    name: "Placeholder Name 1",
-    designation: "Manager's Role",
-    company: "Company Name",
+    name: "Amsath Nazrin A",
+    designation: "Application Engineer",
+    company: "Amazon",
     photo: null,
-    avatarGender: "female",
     accentColor: "#EDE9FE",
-    testimonial: "[Placeholder] Replace this with a real quote from a manager: what you were trusted with, how you handled it, and the difference it made to the team.",
-    tag: "Project / Team",
+    testimonial: "Karthick is sincere and works hard to resolve problems until the very end. He has actually helped us a lot in solving the problems.",
   },
   {
     id: "02",
-    name: "Placeholder Name 2",
-    designation: "Teammate's Role",
-    company: "Company Name",
+    name: "Santhosh S",
+    designation: "Application Engineer",
+    company: "Amazon",
     photo: null,
-    avatarGender: "male",
     accentColor: "#DCFCE7",
-    testimonial: "[Placeholder] Replace this with a real quote from a teammate who shared an on-call rotation or an incident with you.",
-    tag: "Project / Team",
+    testimonial: "We have worked together and Karthick seems to be perfect in work and always aims for the perfection of the work.",
   },
   {
     id: "03",
-    name: "Placeholder Name 3",
-    designation: "Colleague's Role",
-    company: "Company Name",
+    name: "Saravanan S",
+    designation: "Software Development Engineer",
+    company: "Amazon",
     photo: null,
-    avatarGender: "female",
     accentColor: "#FFE4D6",
-    testimonial: "[Placeholder] Replace this with a real quote from a cross-team partner about working with you on a release, migration or fix.",
-    tag: "Project / Team",
+    testimonial: "While we worked shortly, Karthick showed dedication in each task whether it is important or a subtask. He is always fun to work with.",
   },
   {
     id: "04",
-    name: "Placeholder Name 4",
-    designation: "Mentor's Role",
-    company: "Company Name",
+    name: "Vanthana",
+    designation: "Team Lead",
+    company: "TCS",
     photo: null,
-    avatarGender: "male",
     accentColor: "#DBEAFE",
-    testimonial: "[Placeholder] Replace this with a real quote from a mentor or senior engineer about how you learn and grow.",
-    tag: "Project / Team",
-  },
-  {
-    id: "05",
-    name: "Placeholder Name 5",
-    designation: "Client's Role",
-    company: "Company Name",
-    photo: null,
-    avatarGender: "female",
-    accentColor: "#FCE7F3",
-    testimonial: "[Placeholder] Replace this with a real quote from a client or stakeholder you supported.",
-    tag: "Project / Team",
+    testimonial: "Karthick has always shown a great passion for knowledge development and thrive to give the best to overcome the challenges with minimal support.",
   },
 ];

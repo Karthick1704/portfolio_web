@@ -5,7 +5,9 @@ import { BeyondTerminal } from "@/components/beyond/BeyondTerminal";
 import { Testimonials } from "@/components/testimonials/Testimonials";
 import { ShaderBackdrop } from "@/components/art/ShaderBackdrop";
 import { ExperienceTimeline, PointerFx, ScrollProgress } from "@/components/art/fx";
-import { OnCallPager3D } from "@/components/OnCallPager/OnCallPager3D";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { BinaryGallery } from "@/components/art/BinaryGallery";
 import { EngineDrawer } from "@/components/art/EngineDrawer";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SectionHeading } from "@/components/section-heading";
@@ -14,13 +16,22 @@ import { PortfolioGate } from "@/components/PortfolioLock";
 import { credentials, profile, projects } from "@/data/portfolio";
 import { withBasePath } from "@/lib/deployment";
 
-const nav = [{ href: "#about", label: "About" }, { href: "#experience", label: "Experience" }, { href: "#projects", label: "Projects" }, { href: "#skills", label: "Skills" }, { href: "#credentials", label: "Credentials" }, { href: "#contact", label: "Contact" }, { href: "/play/", label: "Play" }] as const;
+const nav = [{ href: "#about", label: "About" }, { href: "#experience", label: "Experience" }, { href: "#projects", label: "Projects" }, { href: "#skills", label: "Skills" }, { href: "#credentials", label: "Credentials" }, { href: "#contact", label: "Contact" }, { href: "/pager/", label: "Pager" }] as const;
 
 function Header() { return <header className="site-header"><a className="brand" href="#top" aria-label="Karthick S, home"><b>KS</b><span>PORTFOLIO</span></a><nav className="desktop-nav" aria-label="Primary navigation">{nav.map(item => <a key={item.href} href={item.href.startsWith("/") ? withBasePath(item.href) : item.href}>{item.label}</a>)}</nav><MobileNav items={nav} /></header>; }
 
 export default function Home() {
+  const images = readdirSync(join(process.cwd(), "public", "hero"), { withFileTypes: true })
+    .filter(file => file.isFile() && /\.(jpe?g|png|webp|avif)$/i.test(file.name))
+    .map(file => file.name)
+    .sort()
+    .map(name => ({
+      src: withBasePath(`/hero/${encodeURIComponent(name)}`),
+      title: name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
+    }));
+  if (!images.length) images.push({ src: withBasePath("/art/footer-panorama.jpg"), title: "Japan–India panorama" });
   return <PortfolioGate><ShaderBackdrop /><ScrollProgress /><PointerFx /><a className="skip-link" href="#main">Skip to content</a><Header /><main id="main">
-    <section className="hero" id="top"><div className="hero-media"><div className="grid-plane" /><OnCallPager3D /></div><div className="hero-copy"><p className="hero-kicker">RELIABILITY / SUPPORT / AUTOMATION</p><h1 className="hero-heading">Karthick <em>S</em></h1><p className="hero-name">APPLICATION SUPPORT &amp; SITE RELIABILITY ENGINEER</p><p className="lede">Keeping customer-facing applications and Linux systems healthy in production, from the first alarm to the root cause.</p><div className="hero-actions"><a className="button primary" href="#projects">Explore my work <ArrowDown /></a><a className="button" href={withBasePath("/documents/Karthick_Resume.pdf")} download><Download /> Download résumé</a></div><div className="stats" aria-label="Professional statistics"><div><Counter value={4} suffix="+" /><small>YEARS EXPERIENCE</small></div><div><Counter value={900} suffix="+" /><small>ALERTS &amp; TICKETS RESOLVED</small></div><div><Counter value={4} /><small>AWS REGIONS ON CALL</small></div></div></div></section><TickerBoard />
+    <section className="hero" id="top"><div className="hero-media"><BinaryGallery images={images} /></div><div className="hero-copy"><p className="hero-kicker">RELIABILITY / SUPPORT / AUTOMATION</p><h1 className="hero-heading">Karthick <em>S</em></h1><p className="hero-name">APPLICATION SUPPORT &amp; SITE RELIABILITY ENGINEER</p><p className="lede">Keeping customer-facing applications and Linux systems healthy in production, from the first alarm to the root cause.</p><div className="hero-actions"><a className="button primary" href="#projects">Explore my work <ArrowDown /></a><a className="button" href={withBasePath("/documents/Karthick_Resume.pdf")} download><Download /> Download résumé</a></div><div className="stats" aria-label="Professional statistics"><div><Counter value={4} suffix="+" /><small>YEARS EXPERIENCE</small></div><div><Counter value={900} suffix="+" /><small>ALERTS &amp; TICKETS RESOLVED</small></div><div><Counter value={4} /><small>AWS REGIONS ON CALL</small></div></div></div></section><TickerBoard />
 
     <section id="about" className="section"><SectionHeading eyebrow="01 / ABOUT" title="About" /><div className="about-grid"><Reveal className="profile-module"><div className="photo-frame"><ProfilePhoto /></div><div className="pathway" aria-label="Career progression"><span>Mechanical</span><i /><span>Linux</span><i /><span>Cloud</span><i /><span>Reliability</span></div></Reveal><Reveal className="about-copy"><p className="large-copy">An application support and reliability engineer with 4+ years keeping production applications and Linux systems healthy.</p><p>My journey began with mechanical engineering, where I developed an interest in how complex systems are planned, operated and improved. That perspective led me to Tata Consultancy Services, first administering Red Hat and CentOS servers, then supporting applications, CI/CD pipelines and data jobs.</p><p>At Amazon, I’m a first-line responder on a 24x7 on-call rotation for customer-facing services running in four AWS regions. I debug across the stack in Linux, Java, Python, Bash and SQL, and build AI-assisted tooling that removes repeat investigation work.</p><AboutStory /></Reveal></div></section>
 

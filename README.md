@@ -30,8 +30,8 @@ For Vercel or a custom domain, deploy normally and set `NEXT_PUBLIC_SITE_URL` to
 
 No résumé file existed in the legacy portfolio, so the rebuild does not expose a broken download.
 
-## Future hero video
+## Hero gallery
 
-The `hero-media` boundary in `app/page.tsx` is ready for a future video. Add MP4/WebM files under `public/video/`, retain the CSS fallback for mobile and reduced-motion users, and account for `Save-Data`, muted autoplay, `playsInline`, visibility pausing and a poster image.
+Upload landscape images to `public/hero/` on GitHub. The next build converts each image into a photo-to-binary view, with arrow controls when there are multiple images. Filenames provide the captions and sort order. Supported formats are JPG, PNG, WebP, and AVIF. The existing panorama appears when this folder has no images.
 
 The original `index.html` remains for migration verification. It is not used by Next.js and can be removed after the new site is accepted.

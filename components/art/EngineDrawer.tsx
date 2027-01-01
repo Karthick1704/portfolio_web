@@ -7,7 +7,7 @@ import { EngineReadout } from "./fx";
 
 const stack = [
   { name: "WebGL2 + GLSL", role: "Hand-written fragment shader: domain-warped fractal noise drawn as contour lines that bend around your cursor and drift as you scroll." },
-  { name: "Three.js", role: "The hero pager is a real-time 3D model built in code: beveled chassis, a canvas-driven LCD that lights the bezel, raycast buttons, and a simulated 2 AM page." },
+  { name: "Three.js", role: "The on-call pager is a real-time 3D model built in code: beveled chassis, a canvas-driven LCD that lights the bezel, raycast buttons, and a simulated 2 AM page." },
   { name: "Web Audio API", role: "Pager beeps and the soft \"piyo-piyo\" all-clear chirp are synthesized live; no audio files." },
   { name: "Motion", role: "Spring physics and scroll-linked animation: the timeline spine, reveals and progress bar." },
   { name: "Next.js 16 + React 19", role: "App Router with a fully static export, so every page ships pre-rendered." },

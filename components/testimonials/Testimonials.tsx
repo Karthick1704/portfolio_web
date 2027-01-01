@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RotateCw } from "lucide-react";
 import { testimonials, type Testimonial } from "@/data/testimonials";
 import { withBasePath } from "@/lib/deployment";
-import { BadgeAvatar } from "./BadgeAvatar";
 
 // Per-slot hanging setup; repeats if there are more testimonials than slots.
 const STRING = [56, 108, 74, 128, 88];
@@ -21,7 +20,8 @@ function Portrait({ t, className }: { t: Testimonial; className: string }) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img className={className} src={src} alt="" loading="lazy" decoding="async" />;
   }
-  return <BadgeAvatar className={className} gender={t.avatarGender} />;
+  const initials = t.name.split(/\s+/).slice(0, 2).map(part => part[0]).join("");
+  return <span className="tm-initials" aria-hidden="true">{initials}</span>;
 }
 
 function Badge({ t, index, onFlip, onHover }: { t: Testimonial; index: number; onFlip: (flipped: boolean) => void; onHover: (dir: number) => void }) {
@@ -36,7 +36,7 @@ function Badge({ t, index, onFlip, onHover }: { t: Testimonial; index: number; o
       role="button"
       tabIndex={0}
       aria-pressed={flipped}
-      aria-label={flipped ? `Testimonial from ${t.name}. Flip back to the badge.` : `${t.name}, ${role}. Flip to read their note.`}
+      aria-label={flipped ? `${t.name}: ${t.testimonial} Flip back to the badge.` : `${t.name}, ${role}. Flip to read their note.`}
       onClick={toggle}
       onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}
       onPointerEnter={e => {
