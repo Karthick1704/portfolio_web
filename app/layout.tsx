@@ -6,7 +6,7 @@ import { getSiteUrl } from "@/lib/deployment";
 const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-serif" });
-const sans = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
+const sans = Plus_Jakarta_Sans({ subsets: ["latin"], weight: "variable", variable: "--font-sans" });
 const siteUrl = getSiteUrl();
 
 // Runs before first paint: returning visitors in the same tab never see the lock screen flash.

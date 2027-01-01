@@ -1,52 +1,82 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { segmentImage } from "./segmentImage";
 
 type GalleryImage = { src: string; title: string };
+const cols = 160, rows = 96, cell = 6;
+const colors = ["#182557", "#fd9972", "#53d7d6", "#bda5ff"];
 
-function BinaryPicture({ image }: { image: GalleryImage }) {
+function VisionPicture({ image, moving, onInspect }: { image: GalleryImage; moving: boolean; onInspect: () => void }) {
+  const photoRef = useRef<HTMLImageElement>(null);
+  const [clusterCount, setClusterCount] = useState(4);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
+  const [counts, setCounts] = useState<number[]>([]);
+  const [split, setSplit] = useState(48);
 
-  function draw(photo: HTMLImageElement) {
+
+  function analyze(photo: HTMLImageElement, k: number) {
     const ctx = canvas.current?.getContext("2d");
-    if (!ctx) return;
-    const cols = 120, rows = 48;
     const sample = document.createElement("canvas");
     sample.width = cols;
     sample.height = rows;
     const sampler = sample.getContext("2d");
-    if (!sampler) return;
-
-    // Sample the same centered crop shown by the underlying photograph.
-    const width = cols * 8, height = rows * 12;
-    const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight);
-    const cropW = width / scale, cropH = height / scale;
-    sampler.drawImage(photo, (photo.naturalWidth - cropW) / 2, (photo.naturalHeight - cropH) / 2,
-      cropW, cropH, 0, 0, cols, rows);
+    if (!ctx || !sampler) return;
+    const scale = Math.max(cols / photo.naturalWidth, rows / photo.naturalHeight);
+    const w = cols / scale, h = rows / scale;
+    sampler.drawImage(photo, (photo.naturalWidth - w) / 2, (photo.naturalHeight - h) / 2, w, h, 0, 0, cols, rows);
     const { data } = sampler.getImageData(0, 0, cols, rows);
-    ctx.clearRect(0, 0, width, height);
-    ctx.font = "bold 12px monospace";
-    ctx.textBaseline = "top";
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const i = 4 * (y * cols + x);
-        const tone = (data[i] * 0.21 + data[i + 1] * 0.72 + data[i + 2] * 0.07) / 255;
-        ctx.fillStyle = `rgba(135, 247, 238, ${0.10 + 0.90 * Math.sqrt(tone)})`;
-        ctx.fillText(tone > 0.45 ? "1" : "0", x * 8, y * 12);
+    const { groups, counts } = segmentImage(data, k);
+    ctx.fillStyle = "#080e22";
+    ctx.fillRect(0, 0, cols * cell, rows * cell);
+    ctx.font = "8px monospace";
+    for (let p = 0; p < groups.length; p++) {
+      const x = p % cols, y = Math.floor(p / cols);
+      const edge = (x > 0 && groups[p-1] !== groups[p]) || (y > 0 && groups[p-cols] !== groups[p]);
+      ctx.fillStyle = edge ? "#d4fffb" : colors[groups[p]];
+      ctx.fillRect(x * cell, y * cell, cell, cell);
+      if (x % 3 === 0 && y % 2 === 0) {
+        ctx.fillStyle = groups[p] === 0 ? "#415482" : "#192a5288";
+        ctx.fillText(String(groups[p] % 2), x * cell, y * cell + cell);
       }
     }
-    setReady(true);
+    setCounts(Array.from(counts));
   }
 
-  return <div className={`binary-picture${ready ? " rendered" : ""}`}>
-    {/* A native image supplies the full-color fallback and canvas sampling source. */}
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={image.src} alt={image.title} onLoad={event => draw(event.currentTarget)} />
-    <canvas ref={canvas} width={960} height={576} aria-hidden="true" />
-  </div>;
+  function inspect(value: number) {
+    setSplit(value);
+    onInspect();
+  }
+
+  return <>
+    <div className={`vision-field${counts.length ? " ready" : ""}${moving ? " sweeping" : ""}`} style={{ "--scan": `${split}%` } as CSSProperties}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img ref={photoRef} src={image.src} alt={image.title} onLoad={event => analyze(event.currentTarget, clusterCount)} />
+      <canvas ref={canvas} width={cols * cell} height={rows * cell} aria-hidden="true" />
+      {counts.length > 0 && <>
+        <span className="vision-boundary" aria-hidden="true"><b>‹ ›</b></span>
+        <input className="vision-scrub" type="range" min="0" max="100" value={split}
+          aria-label="Compare photograph with color clusters" aria-valuetext={`${split}% photograph`}
+          onFocus={() => inspect(split)} onChange={event => inspect(Number(event.target.value))} />
+      </>}
+    </div>
+    {counts.length > 0 && <div className="vision-settings">
+      <label>Clusters <select value={clusterCount} onChange={event => {
+        const k = Number(event.target.value);
+        setClusterCount(k);
+        onInspect();
+        if (photoRef.current) analyze(photoRef.current, k);
+      }}>
+        {[2, 3, 4].map(k => <option key={k}>{k}</option>)}
+      </select></label>
+      <div className="vision-results">
+      <span>Cluster share</span>
+      {counts.map((count, i) => <span key={i}><i style={{ background: colors[i] }} />{Math.round(count * 100 / (rows * cols))}%</span>)}
+      </div>
+    </div>}
+  </>;
 }
 
 export function BinaryGallery({ images }: { images: GalleryImage[] }) {
@@ -68,16 +98,17 @@ export function BinaryGallery({ images }: { images: GalleryImage[] }) {
 
   const image = images[index];
   return <figure className="binary-gallery">
-    <BinaryPicture key={image.src} image={image} />
+    <header className="vision-heading"><strong>Color segmentation</strong><span>k-means · RGB</span></header>
+    <VisionPicture key={image.src} image={image} moving={playing && !reducedMotion} onInspect={() => setAutoPlay(false)} />
     <figcaption>
-      <span aria-live={playing ? "off" : "polite"}>{image.title}</span>
-      {images.length > 1 && <div className="binary-controls">
-        <button type="button" aria-label="Previous image" onClick={() => navigate(-1)}><ChevronLeft /></button>
+      <div><strong aria-live={playing ? "off" : "polite"}>{image.title}</strong><small>Drag to compare the photo and its clusters.</small></div>
+      <div className="binary-controls">
+        {slideCount > 1 && <button type="button" aria-label="Previous image" onClick={() => navigate(-1)}><ChevronLeft /></button>}
         <button type="button" aria-label={playing ? "Pause slideshow" : "Play slideshow"} onClick={() => setAutoPlay(!playing)}>
           {playing ? <Pause /> : <Play />}
         </button>
-        <button type="button" aria-label="Next image" onClick={() => navigate(1)}><ChevronRight /></button>
-      </div>}
+        {slideCount > 1 && <button type="button" aria-label="Next image" onClick={() => navigate(1)}><ChevronRight /></button>}
+      </div>
     </figcaption>
   </figure>;
 }
