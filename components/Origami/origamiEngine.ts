@@ -41,6 +41,8 @@ export type Fold = {
 
 export type Solver =
   | { type: "squareBase" }
+  | { type: "waterbomb"; cx: number; cy: number; h: number }
+  | { type: "bloom"; from: number; to: number }
   | { type: "petal"; side: 1 | -1 }
   | { type: "reverseLeg"; side: 1 | -1; pivotY: number; creaseDeg: number }
   | { type: "reverseHead"; side: 1 | -1; pivotY: number; creaseDeg: number; at: number; headDeg: number }
@@ -417,9 +419,77 @@ function pullHull(front: Selector, flap: string, baseY: number, size: number, op
   };
 }
 
+/**
+ * Waterbomb base on a square patch of half-width h centred at (cx, cy): the top
+ * quarter swings down over the bottom one while both sides tuck in between.
+ * The paper below the patch stays on the table.
+ */
+function waterbomb(cx: number, cy: number, h: number): Solved {
+  const inPatch: Selector = f => f.pos[1] > cy - h;
+  const O: Vec2 = [cx, cy], O3: Vec3 = [cx, cy, 0];
+  return {
+    cuts: [
+      // First separate the patch from the paper below it; this edge is not a crease.
+      { a: [cx - h, cy - h], b: [cx + h, cy - h], pick: () => true, hidden: true },
+      { a: [cx - h, cy - h], b: [cx + h, cy + h], pick: inPatch },
+      { a: [cx + h, cy - h], b: [cx - h, cy + h], pick: inPatch },
+      { a: [cx - h, cy], b: [cx + h, cy], pick: inPatch },
+    ],
+    creases: [[[cx - h / 2, cy - h / 2], [cx + h / 2, cy + h / 2]], [[cx + h / 2, cy - h / 2], [cx - h / 2, cy + h / 2]], [[cx - h, cy], [cx + h, cy]]],
+    motion: f => {
+      const x = f.pos[0] - cx, y = f.pos[1] - cy;
+      if (y < -Math.abs(x)) return null;
+      const sx = x > 0 ? 1 : -1, side = Math.abs(x) > Math.abs(y), upper = y > 0;
+      return (p, _r, t) => {
+        const th = t * Math.PI, c = Math.cos(th), s = Math.sin(th);
+        if (!side) return [p[0], cy + (p[1] - cy) * c, (p[1] - cy) * s];
+        // The side's middle point keeps its distance to the centre and to both corners.
+        const cot = th < 1e-6 ? 1e6 : 1 / Math.tan(th / 2), d = 2 * h / (2 + cot * cot);
+        const P: Vec3 = [cx + sx * (h - d), cy - d, d * cot];
+        const corner: Vec2 = [cx + sx * h, upper ? cy + h : cy - h];
+        const moved: Vec3 = upper ? [cx + sx * h, cy + h * c, h * s] : [cx + sx * h, cy - h, 0];
+        return carry(p, O, corner, [cx + sx * h, cy], O3, moved, P);
+      };
+    },
+  };
+}
+
+/**
+ * Four-petal bloom: eight creases around the centre of a square, folded with
+ * fourfold symmetry. `from` and `to` are the petal spines' angles above the table.
+ */
+function bloom(from: number, to: number): Solved {
+  const any: Selector = () => true;
+  return {
+    cuts: [
+      { a: [-1, -1], b: [1, 1], pick: any },
+      { a: [1, -1], b: [-1, 1], pick: any },
+      { a: [-1, 0], b: [1, 0], pick: any },
+      { a: [0, -1], b: [0, 1], pick: any },
+    ],
+    creases: [[[-1, -1], [1, 1]], [[-1, 1], [1, -1]], [[-1, 0], [1, 0]], [[0, -1], [0, 1]]],
+    motion: f => {
+      const sx = f.rest[0] > 0 ? 1 : -1, sy = f.rest[1] > 0 ? 1 : -1;
+      const alongX = Math.abs(f.rest[0]) > Math.abs(f.rest[1]);
+      const M: Vec2 = alongX ? [sx, 0] : [0, sy], C: Vec2 = [sx, sy];
+      return (_p, r, t) => {
+        const a = (from + (to - from) * t) * RAD;
+        // Keep the 45 degrees between a petal spine (a) and the fold beside it (b).
+        const A = R2 * Math.cos(a), B = Math.sin(a);
+        const b = Math.atan2(B, A) - Math.acos(Math.min(1, R2 / Math.hypot(A, B)));
+        const M3: Vec3 = [M[0] * Math.cos(b), M[1] * Math.cos(b), Math.sin(b)];
+        const C3: Vec3 = [sx * Math.cos(a), sy * Math.cos(a), Math.SQRT2 * Math.sin(a)];
+        return carry(r, [0, 0], M, C, [0, 0, 0], M3, C3);
+      };
+    },
+  };
+}
+
 function solve(s: Solver, groups: Record<string, Selector>): Solved {
   switch (s.type) {
     case "squareBase": return squareBase();
+    case "waterbomb": return waterbomb(s.cx, s.cy, s.h);
+    case "bloom": return bloom(s.from, s.to);
     case "petal": return petal(s.side);
     case "reverseLeg": return reverseLeg(s.side, s.pivotY, s.creaseDeg);
     case "reverseHead": return reverseHead(s.side, s.pivotY, s.creaseDeg, s.at, s.headDeg);

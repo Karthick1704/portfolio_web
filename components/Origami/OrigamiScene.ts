@@ -293,7 +293,10 @@ export function createOrigamiScene(container: HTMLElement, events: OrigamiSceneE
     let amount = turn || step.precrease ? smoothstep(x) : step.solver ? lerp(handFold(x, last), smoothstep(x), 0.45) : handFold(x, last);
     const resting = !playing || mode === "hold";
     // Finished paper breathes a little; a paused fold keeps its exact angle.
-    if (last && x === 1 && !reducedMotion) amount += Math.sin(time * 1.5) * 0.012;
+    const idle = last && x === 1 && !reducedMotion;
+    // A bloom slowly closes and reopens; `time` is zero while the guide freezes the model.
+    if (idle && figure.finale === "bloom") amount -= (1 - Math.cos(time * 1.2)) * 0.11;
+    else if (idle) amount += Math.sin(time * 1.5) * 0.012;
 
     if (index !== shownStep) { shownStep = index; showCreases(index); events.onStep(index); }
 
@@ -313,6 +316,14 @@ export function createOrigamiScene(container: HTMLElement, events: OrigamiSceneE
     if (resting && !reducedMotion) {
       stand.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), Math.sin(time * 1.1) * 0.006);
       stand.position.y += (Math.sin(time * 1.5) + 1) * 0.005 * (1 + poses[index + 1].lift * 10 * mix);
+    }
+
+    if (idle && figure.finale === "hop") {
+      const beat = (time % 2.4) / 0.62;
+      if (beat < 1) { // one quick spring off the table, nose up then down
+        stand.position.y += Math.sin(beat * Math.PI) * 0.42;
+        stand.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), -Math.sin(beat * Math.PI * 2) * 0.16);
+      }
     }
 
     const lit = step.precrease ? 1 - smoothstep(x * 3) : 1 - smoothstep(amount * 2.4);
@@ -382,6 +393,10 @@ export function createOrigamiScene(container: HTMLElement, events: OrigamiSceneE
       let p = cache.get(figure.id);
       if (!p) { p = new Paper(figure); cache.set(figure.id, p); }
       paper = p;
+      frontMat.color.setHex(figure.paper?.front ?? 0xf4f1ea);
+      backMat.color.setHex(figure.paper?.back ?? 0xe2e8f0);
+      // Coloured paper glows a little so steep petals do not turn muddy in shadow.
+      for (const m of [frontMat, backMat]) m.emissive.copy(m.color).multiplyScalar(figure.paper ? 0.1 : 0);
       front.geometry = back.geometry = p.geometry;
       outline.geometry = p.lines;
       steps = figure.steps.length;

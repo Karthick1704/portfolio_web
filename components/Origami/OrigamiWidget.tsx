@@ -15,6 +15,8 @@ const GLYPHS: Record<OrigamiFigure["id"], string> = {
   boat: "M2 11 L7 19 H17 L22 11 L12 14 Z M7.5 12.6 L12 5 L16.5 12.6 M12 5 V14",
   fox: "M4 3 L9 8 H15 L20 3 L19.5 13 L12 21 L4.5 13 Z M9 15 L12 21 L15 15",
   kabuto: "M12 4 L20 15 H4 Z M12 4 L7.5 15 M12 4 L16.5 15 M6.5 11.5 L2 7 M17.5 11.5 L22 7 M4 15 L6 19 H18 L20 15",
+  frog: "M7 8 L12 3 L17 8 V15 L12 18 L7 15 Z M7 10 L3 7 M17 10 L21 7 M7 15 L3 20 M17 15 L21 20",
+  lily: "M12 20 C8 16 8 9 12 3 C16 9 16 16 12 20 Z M12 20 C7 20 3 15 3 9 C7 10 10 13 12 20 M12 20 C17 20 21 15 21 9 C17 10 14 13 12 20",
 };
 
 function Guide({ figure, onClose }: { figure: OrigamiFigure; onClose: () => void }) {
@@ -188,7 +190,7 @@ export function OrigamiWidget() {
           <div className="og-speed" role="group" aria-label="Playback speed">
             {SPEEDS.map(s => <button key={s} type="button" aria-pressed={speed === s} onClick={() => { setSpeed(s); scene.current?.setSpeed(s); }}>{s}x</button>)}
           </div>
-          <button type="button" className="og-loop" aria-pressed={loop} onClick={() => { setLoop(!loop); scene.current?.setLoop(!loop); }} title={loop ? "Plays all five figures in turn" : "Stays posed when finished"}>
+          <button type="button" className="og-loop" aria-pressed={loop} onClick={() => { setLoop(!loop); scene.current?.setLoop(!loop); }} title={loop ? "Plays every figure in turn" : "Stays posed when finished"}>
             <Repeat aria-hidden="true" /> Loop
           </button>
         </div>
