@@ -27,7 +27,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
       { label: "Profile", href: at("#about") },
       { label: "Full bio", href: "/about/" },
       { label: "Testimonials", href: at("#testimonials") },
-      { label: "Beyond the terminal", href: at("#beyond") },
+      { label: "Beyond the terminal", href: "/about/#beyond" },
       { label: "Under the hood", href: at("#engine") },
       { label: "Play the puzzle", href: "/play/" },
     ] },

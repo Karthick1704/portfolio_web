@@ -6,7 +6,7 @@ import { hobbies, type Hobby } from "@/data/hobbies";
 import { withBasePath } from "@/lib/deployment";
 import { SectionHeading } from "@/components/section-heading";
 import { ArtistScene, ExplorerScene, GamerScene } from "./scenes";
-import { Compass, Emblem, Isle, Ship } from "./grandline";
+import { Compass } from "./compass";
 
 const SCENES = { artist: ArtistScene, gamer: GamerScene, explorer: ExplorerScene } as const;
 
@@ -41,7 +41,7 @@ export function BeyondTerminal() {
   const [live, setLive] = useState(false);
   const reduce = useReducedMotion();
 
-  // Run the ambient animations (waves, ship, compass) only while the section is on screen.
+  // Run the ambient animations (glow, ring, compass) only while the section is on screen.
   useEffect(() => {
     const el = section.current;
     if (!el) return;
@@ -64,7 +64,7 @@ export function BeyondTerminal() {
 
   return (
     <section ref={section} id="beyond" className="section bt" data-live={live || undefined} aria-labelledby="beyond-title">
-      <SectionHeading eyebrow="06 / BEYOND" title="Beyond the Terminal." note="Code is what I do. Curiosity is who I am." />
+      <SectionHeading eyebrow="BEYOND WORK" title="Beyond the Terminal." note="Code is what I do. Curiosity is who I am." />
       <span id="beyond-title" className="sr-only">Beyond the Terminal: hobbies</span>
 
       <div className="bt-grid">
@@ -115,26 +115,6 @@ export function BeyondTerminal() {
         })}
       </div>
 
-      <div className="bt-line" aria-hidden="true">
-        <div className="bt-motto">
-          <Compass className="bt-motto-compass" />
-          <p>Every great journey begins with curiosity.</p>
-        </div>
-        <div className="bt-sea">
-          <svg className="bt-route" viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 22 C120 8 220 34 333 20 S560 6 667 22 S880 34 1000 16" vectorEffect="non-scaling-stroke" /></svg>
-          <div className="bt-isles">
-            {hobbies.map((h, i) => (
-              <div key={h.key} className={`bt-isle${active === i ? " is-active" : ""}`}>
-                <Isle />
-                <span>{String(i + 1).padStart(2, "0")} · {h.isle}</span>
-              </div>
-            ))}
-          </div>
-          <div className="bt-waves"><span /><span /></div>
-          <div className="bt-ship"><div className="bt-ship-bob"><Ship /></div></div>
-        </div>
-        <Emblem />
-      </div>
     </section>
   );
 }
