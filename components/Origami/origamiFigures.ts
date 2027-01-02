@@ -8,7 +8,11 @@ import type { FaceInfo, FigureGeometry, Pose, Selector } from "./origamiEngine";
  * the start of that step, and paper to the LEFT of `creaseAxis` moves.
  */
 export type OrigamiFigure = FigureGeometry & {
-  id: "crane" | "plane" | "boat" | "fox" | "kabuto";
+  id: "crane" | "plane" | "boat" | "fox" | "kabuto" | "frog" | "lily";
+  /** Paper colours for the two sides; ivory and pale blue when omitted. */
+  paper?: { front: number; back: number };
+  /** What the finished model does while it rests. */
+  finale?: "hop" | "bloom";
   name: string;
   difficulty: "Easy" | "Medium" | "Hard";
   /** The 11-character video ID. While null, the guide panel links to a YouTube search instead of a broken player. */
@@ -263,4 +267,80 @@ const kabuto: OrigamiFigure = {
   ],
 };
 
-export const origamiFigures: readonly OrigamiFigure[] = [crane, plane, boat, fox, kabuto];
+/* ───────────── 6. Jumping frog ───────────── */
+
+// Front legs: each corner goes up to the point of the head, then kicks back out past the body.
+const HIP: readonly [number, number] = [-0.5, 0];
+const notLeg: Selector = f => !f.tags.has("rightLeg") && !f.tags.has("leftLeg");
+
+const frog: OrigamiFigure = {
+  id: "frog",
+  name: "Jumping Frog",
+  difficulty: "Medium",
+  youtubeId: null, // TODO: replace with verified YouTube ID
+  youtubeUrl: search("origami jumping frog step by step tutorial"),
+  youtubeTitle: "How to fold a jumping frog",
+  paper: { front: 0xdcefd2, back: 0xa9d8a4 },
+  finale: "hop",
+  sheet: SQUARE,
+  groups: {
+    head: f => f.rest[1] > 0.5,
+    rightLeg: tagged("rightLeg"),
+    leftLeg: tagged("leftLeg"),
+    body: notLeg,
+    spring: tagged("spring"),
+  },
+  steps: [
+    { label: "Fold the square in half", creaseAxis: [[0, 1], [0, -1]], pivotGroup: "all", targetAngleDeg: 180, durationMs: 1300, delayMs: 380, pose: FACE_UP },
+    { label: "Collapse the top into a triangle", solver: { type: "waterbomb", cx: -0.5, cy: 0.5, h: 0.5 }, durationMs: 2000, delayMs: 420 },
+    {
+      label: "Fold both front corners up to the point", creaseAxis: [[-0.25, 0.25], HIP], pivotGroup: "head", targetAngleDeg: 180, mark: "rightLeg", durationMs: 1300, delayMs: 360,
+      also: [{ creaseAxis: [HIP, [-0.75, 0.25]], pivotGroup: "head", targetAngleDeg: 180, mark: "leftLeg" }],
+    },
+    {
+      label: "Kick the tips out to make front legs", creaseAxis: [HIP, [-0.3, 0.3464]], pivotGroup: "rightLeg", targetAngleDeg: 180, durationMs: 1200, delayMs: 340,
+      also: [{ creaseAxis: [[-0.7, 0.3464], HIP], pivotGroup: "leftLeg", targetAngleDeg: 180 }],
+    },
+    {
+      label: "Fold the sides in behind the legs", creaseAxis: [[-0.24, 1], [-0.24, -1.2]], pivotGroup: "body", targetAngleDeg: 180, durationMs: 1200, delayMs: 360,
+      also: [{ creaseAxis: [[-0.76, -1.2], [-0.76, 1]], pivotGroup: "body", targetAngleDeg: 180 }],
+    },
+    { label: "Fold the bottom up", creaseAxis: [[0.2, -0.5], [-1.2, -0.5]], pivotGroup: "all", targetAngleDeg: 180, mark: "spring", durationMs: 1200, delayMs: 340 },
+    { label: "Fold half of it back to make the spring", creaseAxis: [[-1.2, -0.25], [0.2, -0.25]], pivotGroup: "spring", targetAngleDeg: 180, durationMs: 1200, delayMs: 340 },
+    turnOver(FACE_DOWN),
+    {
+      label: "Bend the feet so it can stand", creaseAxis: [[-0.15, 1], [-0.15, -0.2]], pivotGroup: "all", targetAngleDeg: 50, durationMs: 1600, delayMs: 380,
+      also: [
+        { creaseAxis: [[-0.85, -0.2], [-0.85, 1]], pivotGroup: "all", targetAngleDeg: 50 },
+        { creaseAxis: [[-0.24, -0.37], [-0.36, -0.5]], pivotGroup: "all", targetAngleDeg: 55 },
+        { creaseAxis: [[-0.64, -0.5], [-0.76, -0.37]], pivotGroup: "all", targetAngleDeg: 55 },
+      ],
+      pose: { up: [0, 0, -1], toward: [0, -1, 0], yawDeg: -34, scale: 0.9 },
+    },
+  ],
+};
+
+/* ───────────── 7. Lily ───────────── */
+
+const lily: OrigamiFigure = {
+  id: "lily",
+  name: "Lily Bloom",
+  difficulty: "Medium",
+  youtubeId: null, // TODO: replace with verified YouTube ID
+  youtubeUrl: search("easy origami lily flower step by step tutorial"),
+  youtubeTitle: "How to fold an origami lily",
+  paper: { front: 0xfbd3df, back: 0xee96b4 },
+  finale: "bloom",
+  sheet: SQUARE,
+  groups: {},
+  steps: [
+    { label: "Crease one diagonal and unfold", creaseAxis: [[-1, -1], [1, 1]], pivotGroup: "all", targetAngleDeg: 180, durationMs: 1500, delayMs: 380, precrease: true, pose: FACE_UP },
+    { label: "Crease the other diagonal and unfold", creaseAxis: [[1, -1], [-1, 1]], pivotGroup: "all", targetAngleDeg: 180, durationMs: 1500, delayMs: 280, precrease: true },
+    { label: "Crease it in half and unfold", creaseAxis: [[1, 0], [-1, 0]], pivotGroup: "all", targetAngleDeg: -180, durationMs: 1500, delayMs: 300, precrease: true },
+    { label: "Crease the other half and unfold", creaseAxis: [[0, 1], [0, -1]], pivotGroup: "all", targetAngleDeg: -180, durationMs: 1500, delayMs: 280, precrease: true },
+    { label: "Gather the creases into a bud", solver: { type: "bloom", from: 0, to: 74 }, durationMs: 2300, delayMs: 420, pose: { up: [0, 0, 1], toward: [0, -1, 0], yawDeg: 18, leanDeg: -6, scale: 0.8 } },
+    { label: "Ease the four petals open", solver: { type: "bloom", from: 74, to: 47 }, durationMs: 2200, delayMs: 500 },
+  ],
+};
+
+export const origamiFigures: readonly OrigamiFigure[] = [crane, plane, boat, fox, kabuto, frog, lily];

@@ -720,6 +720,8 @@ html.unlocked .cinematic-intro-root{display:none}
 .og-guide>a svg{width:15px;height:15px}
 @media(max-width:620px){
   .og-stage{height:300px}
+  .og-tabs{gap:2px;padding:0 8px}
+  .og-tabs button{width:38px}
   .og-head{padding:16px 14px 0 16px}
   .og-step{margin-inline:16px;white-space:normal}
   .og-slider{width:calc(100% - 32px);margin-inline:16px}
